@@ -1,28 +1,33 @@
-import { IntegerMother } from '../../../mother-object/IntegerMother';
 import Age from './__mocks__/Age';
 
-let age: number;
-
 describe('NumberValueObject', () => {
-  beforeEach(() => {
-    age = 1
-  })
+  const referenceAge = 18;
 
   describe('bigger than', () => {
-    it(`should return "true" if the values are bigger than ${age}`, () => {
-      const actualAge = new Age(IntegerMother.random());
-      const smallerAge = new Age(age)
-      const expected = actualAge.isBiggerThan(smallerAge);
+    it('should return "true" when value is strictly bigger than reference', () => {
+      const actualAge = new Age(25);
+      const smallerAge = new Age(referenceAge);
 
-      expect(expected).toBe(true);
-    })
+      expect(actualAge.isBiggerThan(smallerAge)).toBe(true);
+    });
 
-    it(`should return "false" if the values are not bigger than ${age}`, () => {
-      const actualAge = new Age(0);
-      const biggerAge = new Age(age)
-      const expected = actualAge.isBiggerThan(biggerAge);
+    it('should return "false" when value is smaller than reference', () => {
+      const actualAge = new Age(10);
+      const biggerAge = new Age(referenceAge);
 
-      expect(expected).toBe(false);
-    })
-  })
-})
+      expect(actualAge.isBiggerThan(biggerAge)).toBe(false);
+    });
+
+    it('should return "false" when both values are equal (boundary case)', () => {
+      const actualAge = new Age(referenceAge);
+      const equalAge = new Age(referenceAge);
+
+      expect(actualAge.isBiggerThan(equalAge)).toBe(false);
+    });
+
+    it('should handle zero and negative boundary comparisons deterministically', () => {
+      expect(new Age(0).isBiggerThan(new Age(-1))).toBe(true);
+      expect(new Age(-5).isBiggerThan(new Age(-1))).toBe(false);
+    });
+  });
+});
