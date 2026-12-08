@@ -1,11 +1,13 @@
-name: CI/CD Pipeline EP3 - Docker, Calidad y Seguridad
+name: CI/CD Pipeline EFT - Docker, Calidad, Seguridad y Despliegue Controlado
 
 on:
   push:
     branches:
       - develop
+      - main
   pull_request:
     branches:
+      - develop
       - main
   workflow_dispatch:
 
@@ -20,7 +22,7 @@ jobs:
     name: 1. Docker Build y Pruebas Unitarias en Contenedor
     runs-on: ubuntu-latest
     env:
-      IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/auy1102-pipeline
+      IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/auy1102-pipeline
     outputs:
       image_tag: ${{ steps.meta.outputs.image_tag }}
       sha_tag: ${{ steps.meta.outputs.sha_tag }}
@@ -37,6 +39,8 @@ jobs:
             IMAGE_TAG="pr-${{ github.event.pull_request.number }}"
           elif [ "${GITHUB_REF_NAME}" = "develop" ]; then
             IMAGE_TAG="develop"
+          elif [ "${GITHUB_REF_NAME}" = "main" ]; then
+            IMAGE_TAG="main-${SHORT_SHA}"
           else
             IMAGE_TAG="manual-${SHORT_SHA}"
           fi
@@ -55,11 +59,12 @@ jobs:
             auy1102-test:ci npm run test:coverage
 
       - name: Subir reporte de cobertura generado en Docker
+        if: always() && hashFiles('coverage/lcov.info') != ''
         uses: actions/upload-artifact@v4
         with:
           name: jest-coverage
           path: coverage/
-          retention-days: 1
+          retention-days: 14
 
       - name: Construir imagen Docker de producción (stage production)
         run: |
@@ -71,7 +76,7 @@ jobs:
       - name: Validar ejecución del contenedor de producción
         run: docker run --rm "${IMAGE_REPO}:${{ steps.meta.outputs.image_tag }}"
 
-      - name: Guardar imagen Docker para Docker Scout y despliegue
+      - name: Guardar imagen Docker para análisis, aceptación y despliegue
         run: |
           docker save "${IMAGE_REPO}:${{ steps.meta.outputs.image_tag }}" | gzip > docker-image.tar.gz
 
@@ -80,11 +85,12 @@ jobs:
         with:
           name: docker-production-image
           path: docker-image.tar.gz
-          retention-days: 1
+          retention-days: 5
 
   docker-scout:
     name: 2. Análisis de Seguridad de Imagen con Docker Scout
     needs: [docker-build-and-test]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
       IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/auy1102-pipeline
@@ -130,7 +136,10 @@ jobs:
   sonarcloud:
     name: 3. Análisis Estático y Quality Gate con SonarCloud
     needs: [docker-build-and-test]
-    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch'
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del repositorio (historial completo para SonarCloud)
@@ -155,7 +164,10 @@ jobs:
 
   snyk-security:
     name: 4. Análisis Estático y de Dependencias con Snyk
-    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch'
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -209,21 +221,18 @@ jobs:
       contents: read
       pull-requests: read
 
-  deploy-dockerhub:
-    name: 6. Publicación en Docker Hub (solo si calidad y seguridad pasan)
+  deploy-develop-image:
+    name: 6. Publicación de Imagen de Desarrollo en Docker Hub
     needs:
       - docker-build-and-test
       - docker-scout
-      - sonarcloud
-      - snyk-security
       - github-advanced-security
     if: >-
-      always() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
       needs.docker-build-and-test.result == 'success' &&
       needs.docker-scout.result == 'success' &&
-      needs.github-advanced-security.result == 'success' &&
-      (needs.sonarcloud.result == 'success' || (needs.sonarcloud.result == 'skipped' && github.event_name == 'push')) &&
-      (needs.snyk-security.result == 'success' || (needs.snyk-security.result == 'skipped' && github.event_name == 'push'))
+      needs.github-advanced-security.result == 'success'
     runs-on: ubuntu-latest
     env:
       IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/auy1102-pipeline
@@ -242,7 +251,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Publicar imagen en Docker Hub
+      - name: Publicar imagen de desarrollo en Docker Hub (develop y sha)
         shell: bash
         run: |
           IMAGE_TAG="${{ needs.docker-build-and-test.outputs.image_tag }}"
@@ -252,14 +261,10 @@ jobs:
           docker push "${IMAGE_REPO}:${IMAGE_TAG}"
           docker push "${IMAGE_REPO}:${SHA_TAG}"
 
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ] || [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            docker tag "${IMAGE_REPO}:${IMAGE_TAG}" "${IMAGE_REPO}:latest"
-            docker push "${IMAGE_REPO}:latest"
-          fi
-
           {
-            echo "### Despliegue exitoso en Docker Hub"
+            echo "### Publicación de imagen de desarrollo en Docker Hub"
             echo "- **Repositorio:** \`${IMAGE_REPO}\`"
             echo "- **Tags publicados:** \`${IMAGE_TAG}\`, \`${SHA_TAG}\`"
+            echo "- **Nota:** La etiqueta \`latest\` queda reservada exclusivamente para despliegues aprobados en \`main\`."
             echo "- **URL:** https://hub.docker.com/r/${IMAGE_REPO}"
           } >> "$GITHUB_STEP_SUMMARY"
