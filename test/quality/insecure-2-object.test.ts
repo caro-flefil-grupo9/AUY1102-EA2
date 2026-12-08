@@ -15,6 +15,7 @@ describe('insecure-2-object remediated security utilities', () => {
       '&lt;script&gt;alert(&quot;XSS&quot; &amp; &#39;test&#39;)&lt;/script&gt;'
     );
     expect(renderSafeDiv(payload)).toBe(`<div>${escaped}</div>`);
+    expect(escapeHtml('')).toBe('');
   });
 
   it('should build a parameterized SQL query to prevent SQL injection', () => {
@@ -27,7 +28,9 @@ describe('insecure-2-object remediated security utilities', () => {
 
   it('should safely parse valid and invalid JSON strings', () => {
     expect(safeParseJson<{ ok: boolean }>('{"ok":true}')).toEqual({ ok: true });
+    expect(safeParseJson<number[]>('[1,2,3]')).toEqual([1, 2, 3]);
     expect(safeParseJson('{invalid json')).toBeNull();
+    expect(safeParseJson('')).toBeNull();
   });
 
   it('should read database credentials from environment variables', () => {
