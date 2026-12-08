@@ -87,6 +87,54 @@ jobs:
           path: docker-image.tar.gz
           retention-days: 5
 
+  acceptance-testing:
+    name: Acceptance Testing
+    needs: [docker-build-and-test]
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/auy1102-pipeline
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Descargar imagen Docker de producción construida previamente
+        uses: actions/download-artifact@v4
+        with:
+          name: docker-production-image
+
+      - name: Cargar imagen Docker verificada en el daemon local
+        run: gunzip -c docker-image.tar.gz | docker load
+
+      - name: Ejecutar pruebas de aceptación dentro del contenedor de producción
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_TAG="${{ needs.docker-build-and-test.outputs.image_tag }}"
+          docker run --rm \
+            -e ACCEPTANCE_STRICT_CONTAINER=true \
+            -v "${{ github.workspace }}/test/acceptance/acceptance.cjs:/tmp/acceptance.cjs:ro" \
+            "${IMAGE_REPO}:${IMAGE_TAG}" \
+            node /tmp/acceptance.cjs 2>&1 | tee acceptance-report.txt
+
+      - name: Registrar resumen de Acceptance Testing
+        if: always() && hashFiles('acceptance-report.txt') != ''
+        shell: bash
+        run: |
+          {
+            echo "### Acceptance Testing en Contenedor de Producción"
+            echo '```text'
+            cat acceptance-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir reporte de Acceptance Testing
+        if: always() && hashFiles('acceptance-report.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-test-report
+          path: acceptance-report.txt
+          retention-days: 14
+
   docker-scout:
     name: 2. Análisis de Seguridad de Imagen con Docker Scout
     needs: [docker-build-and-test]
@@ -225,12 +273,14 @@ jobs:
     name: 6. Publicación de Imagen de Desarrollo en Docker Hub
     needs:
       - docker-build-and-test
+      - acceptance-testing
       - docker-scout
       - github-advanced-security
     if: >-
       github.event_name == 'push' &&
       github.ref == 'refs/heads/develop' &&
       needs.docker-build-and-test.result == 'success' &&
+      needs.acceptance-testing.result == 'success' &&
       needs.docker-scout.result == 'success' &&
       needs.github-advanced-security.result == 'success'
     runs-on: ubuntu-latest
