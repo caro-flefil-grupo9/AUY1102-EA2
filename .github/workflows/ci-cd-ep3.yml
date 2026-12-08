@@ -112,6 +112,7 @@ jobs:
           IMAGE_TAG="${{ needs.docker-build-and-test.outputs.image_tag }}"
           docker run --rm \
             -e ACCEPTANCE_STRICT_CONTAINER=true \
+            -e ACCEPTANCE_DIAGNOSTIC_FAIL=true \
             -v "${{ github.workspace }}/test/acceptance/acceptance.cjs:/tmp/acceptance.cjs:ro" \
             "${IMAGE_REPO}:${IMAGE_TAG}" \
             node /tmp/acceptance.cjs 2>&1 | tee acceptance-report.txt
