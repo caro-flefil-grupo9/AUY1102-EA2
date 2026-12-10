@@ -1,11 +1,13 @@
-name: CI/CD Pipeline EP3 - Docker, Calidad y Seguridad
+name: CI/CD Pipeline EFT - Docker, Calidad, Seguridad y Despliegue Controlado
 
 on:
   push:
     branches:
       - develop
+      - main
   pull_request:
     branches:
+      - develop
       - main
   workflow_dispatch:
 
@@ -20,7 +22,7 @@ jobs:
     name: 1. Docker Build y Pruebas Unitarias en Contenedor
     runs-on: ubuntu-latest
     env:
-      IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/auy1102-pipeline
+      IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/auy1102-pipeline
     outputs:
       image_tag: ${{ steps.meta.outputs.image_tag }}
       sha_tag: ${{ steps.meta.outputs.sha_tag }}
@@ -37,6 +39,8 @@ jobs:
             IMAGE_TAG="pr-${{ github.event.pull_request.number }}"
           elif [ "${GITHUB_REF_NAME}" = "develop" ]; then
             IMAGE_TAG="develop"
+          elif [ "${GITHUB_REF_NAME}" = "main" ]; then
+            IMAGE_TAG="main-${SHORT_SHA}"
           else
             IMAGE_TAG="manual-${SHORT_SHA}"
           fi
@@ -55,11 +59,12 @@ jobs:
             auy1102-test:ci npm run test:coverage
 
       - name: Subir reporte de cobertura generado en Docker
+        if: always() && hashFiles('coverage/lcov.info') != ''
         uses: actions/upload-artifact@v4
         with:
           name: jest-coverage
           path: coverage/
-          retention-days: 1
+          retention-days: 14
 
       - name: Construir imagen Docker de producción (stage production)
         run: |
@@ -71,7 +76,7 @@ jobs:
       - name: Validar ejecución del contenedor de producción
         run: docker run --rm "${IMAGE_REPO}:${{ steps.meta.outputs.image_tag }}"
 
-      - name: Guardar imagen Docker para Docker Scout y despliegue
+      - name: Guardar imagen Docker para análisis, aceptación y despliegue
         run: |
           docker save "${IMAGE_REPO}:${{ steps.meta.outputs.image_tag }}" | gzip > docker-image.tar.gz
 
@@ -80,11 +85,60 @@ jobs:
         with:
           name: docker-production-image
           path: docker-image.tar.gz
-          retention-days: 1
+          retention-days: 5
+
+  acceptance-testing:
+    name: Acceptance Testing
+    needs: [docker-build-and-test]
+    runs-on: ubuntu-latest
+    env:
+      IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME || 'local' }}/auy1102-pipeline
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Descargar imagen Docker de producción construida previamente
+        uses: actions/download-artifact@v4
+        with:
+          name: docker-production-image
+
+      - name: Cargar imagen Docker verificada en el daemon local
+        run: gunzip -c docker-image.tar.gz | docker load
+
+      - name: Ejecutar pruebas de aceptación dentro del contenedor de producción
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_TAG="${{ needs.docker-build-and-test.outputs.image_tag }}"
+          docker run --rm \
+            -e ACCEPTANCE_STRICT_CONTAINER=true \
+            -v "${{ github.workspace }}/test/acceptance/acceptance.cjs:/tmp/acceptance.cjs:ro" \
+            "${IMAGE_REPO}:${IMAGE_TAG}" \
+            node /tmp/acceptance.cjs 2>&1 | tee acceptance-report.txt
+
+      - name: Registrar resumen de Acceptance Testing
+        if: always() && hashFiles('acceptance-report.txt') != ''
+        shell: bash
+        run: |
+          {
+            echo "### Acceptance Testing en Contenedor de Producción"
+            echo '```text'
+            cat acceptance-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir reporte de Acceptance Testing
+        if: always() && hashFiles('acceptance-report.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: acceptance-test-report
+          path: acceptance-report.txt
+          retention-days: 14
 
   docker-scout:
     name: 2. Análisis de Seguridad de Imagen con Docker Scout
     needs: [docker-build-and-test]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     env:
       IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/auy1102-pipeline
@@ -130,7 +184,10 @@ jobs:
   sonarcloud:
     name: 3. Análisis Estático y Quality Gate con SonarCloud
     needs: [docker-build-and-test]
-    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch'
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
     steps:
       - name: Checkout del repositorio (historial completo para SonarCloud)
@@ -155,7 +212,10 @@ jobs:
 
   snyk-security:
     name: 4. Análisis Estático y de Dependencias con Snyk
-    if: (github.event_name == 'pull_request' && github.base_ref == 'main') || github.event_name == 'workflow_dispatch'
+    if: >-
+      (github.event_name == 'pull_request' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -209,22 +269,23 @@ jobs:
       contents: read
       pull-requests: read
 
-  deploy-dockerhub:
-    name: 6. Publicación en Docker Hub (solo si calidad y seguridad pasan)
+  deploy-develop-image:
+    name: 6. Publicación de Imagen de Desarrollo en Docker Hub
     needs:
       - docker-build-and-test
+      - acceptance-testing
       - docker-scout
-      - sonarcloud
-      - snyk-security
       - github-advanced-security
     if: >-
-      always() &&
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
       needs.docker-build-and-test.result == 'success' &&
+      needs.acceptance-testing.result == 'success' &&
       needs.docker-scout.result == 'success' &&
-      needs.github-advanced-security.result == 'success' &&
-      (needs.sonarcloud.result == 'success' || (needs.sonarcloud.result == 'skipped' && github.event_name == 'push')) &&
-      (needs.snyk-security.result == 'success' || (needs.snyk-security.result == 'skipped' && github.event_name == 'push'))
+      needs.github-advanced-security.result == 'success'
     runs-on: ubuntu-latest
+    environment:
+      name: development
     env:
       IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/auy1102-pipeline
     steps:
@@ -242,7 +303,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Publicar imagen en Docker Hub
+      - name: Publicar imagen de desarrollo en Docker Hub (develop y sha)
         shell: bash
         run: |
           IMAGE_TAG="${{ needs.docker-build-and-test.outputs.image_tag }}"
@@ -252,14 +313,124 @@ jobs:
           docker push "${IMAGE_REPO}:${IMAGE_TAG}"
           docker push "${IMAGE_REPO}:${SHA_TAG}"
 
-          if [ "${GITHUB_EVENT_NAME}" = "pull_request" ] || [ "${GITHUB_EVENT_NAME}" = "workflow_dispatch" ]; then
-            docker tag "${IMAGE_REPO}:${IMAGE_TAG}" "${IMAGE_REPO}:latest"
-            docker push "${IMAGE_REPO}:latest"
-          fi
-
           {
-            echo "### Despliegue exitoso en Docker Hub"
+            echo "### Publicación de imagen de desarrollo en Docker Hub"
+            echo "- **Entorno:** \`development\` (rama \`develop\`)"
             echo "- **Repositorio:** \`${IMAGE_REPO}\`"
             echo "- **Tags publicados:** \`${IMAGE_TAG}\`, \`${SHA_TAG}\`"
+            echo "- **Nota:** La etiqueta \`latest\` queda reservada exclusivamente para despliegues aprobados en \`main\`."
             echo "- **URL:** https://hub.docker.com/r/${IMAGE_REPO}"
           } >> "$GITHUB_STEP_SUMMARY"
+
+  deploy-production:
+    name: 7. Despliegue Simulado en Producción y Publicación Estable
+    needs:
+      - docker-build-and-test
+      - acceptance-testing
+      - docker-scout
+      - sonarcloud
+      - snyk-security
+      - github-advanced-security
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      needs.docker-build-and-test.result == 'success' &&
+      needs.acceptance-testing.result == 'success' &&
+      needs.docker-scout.result == 'success' &&
+      needs.sonarcloud.result == 'success' &&
+      needs.snyk-security.result == 'success' &&
+      needs.github-advanced-security.result == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    concurrency:
+      group: production-deployment
+      cancel-in-progress: false
+    env:
+      IMAGE_REPO: ${{ secrets.DOCKERHUB_USERNAME }}/auy1102-pipeline
+    steps:
+      - name: Checkout del repositorio
+        uses: actions/checkout@v4
+
+      - name: Verificar vigencia del commit en main (evitar sobrescritura tardía)
+        shell: bash
+        run: |
+          set -euo pipefail
+          REMOTE_MAIN_SHA="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          echo "Commit en ejecución : ${GITHUB_SHA}"
+          echo "HEAD actual de main : ${REMOTE_MAIN_SHA}"
+          if [ -z "${REMOTE_MAIN_SHA}" ] || [ "${GITHUB_SHA}" != "${REMOTE_MAIN_SHA}" ]; then
+            echo "::error::Despliegue cancelado: existe un commit más reciente en main (${REMOTE_MAIN_SHA}). No se permite sobrescribir producción con una ejecución antigua."
+            exit 1
+          fi
+
+      - name: Descargar imagen Docker verificada
+        uses: actions/download-artifact@v4
+        with:
+          name: docker-production-image
+
+      - name: Cargar imagen Docker verificada
+        run: gunzip -c docker-image.tar.gz | docker load
+
+      - name: Ejecutar despliegue simulado en contenedor dentro del runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_TAG="${{ needs.docker-build-and-test.outputs.image_tag }}"
+          FULL_IMAGE="${IMAGE_REPO}:${IMAGE_TAG}"
+
+          echo "=== Inicio de despliegue simulado (efímero en runner GitHub Actions) ===" | tee production-deployment-report.txt
+          echo "Imagen evaluada: ${FULL_IMAGE}" | tee -a production-deployment-report.txt
+          echo "Commit SHA     : ${GITHUB_SHA}" | tee -a production-deployment-report.txt
+
+          CONTAINER_USER="$(docker run --rm --name auy1102-prod-uid "${FULL_IMAGE}" id -un)"
+          CONTAINER_UID="$(docker run --rm --name auy1102-prod-id "${FULL_IMAGE}" id -u)"
+          echo "Usuario runtime: ${CONTAINER_USER} (uid=${CONTAINER_UID})" | tee -a production-deployment-report.txt
+
+          STARTUP_OUTPUT="$(docker run --rm --name auy1102-prod-sim "${FULL_IMAGE}")"
+          echo "Salida runtime : ${STARTUP_OUTPUT}" | tee -a production-deployment-report.txt
+
+          docker run --rm --name auy1102-prod-verify \
+            -e ACCEPTANCE_STRICT_CONTAINER=true \
+            -v "${{ github.workspace }}/test/acceptance/acceptance.cjs:/tmp/acceptance.cjs:ro" \
+            "${FULL_IMAGE}" \
+            node /tmp/acceptance.cjs 2>&1 | tee -a production-deployment-report.txt
+
+      - name: Iniciar sesión en Docker Hub para publicación productiva
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Publicar etiquetas productivas autorizadas (latest y sha)
+        shell: bash
+        run: |
+          set -euo pipefail
+          IMAGE_TAG="${{ needs.docker-build-and-test.outputs.image_tag }}"
+          SHA_TAG="${{ needs.docker-build-and-test.outputs.sha_tag }}"
+
+          docker tag "${IMAGE_REPO}:${IMAGE_TAG}" "${IMAGE_REPO}:${SHA_TAG}"
+          docker tag "${IMAGE_REPO}:${IMAGE_TAG}" "${IMAGE_REPO}:latest"
+          docker push "${IMAGE_REPO}:${SHA_TAG}"
+          docker push "${IMAGE_REPO}:latest"
+
+          {
+            echo "### Despliegue Simulado en Producción y Publicación Estable"
+            echo "- **Entorno GitHub:** \`production\` (aprobado por revisor independiente)"
+            echo "- **Tipo de entorno:** Producción simulada y temporal en runner \`ubuntu-latest\` de GitHub Actions"
+            echo "- **Commit desplegado:** \`${GITHUB_SHA}\`"
+            echo "- **Etiquetas publicadas en Docker Hub:** \`latest\`, \`${SHA_TAG}\`"
+            echo "- **Repositorio Docker Hub:** https://hub.docker.com/r/${IMAGE_REPO}"
+            echo ""
+            echo '```text'
+            cat production-deployment-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir reporte de despliegue simulado
+        if: always() && hashFiles('production-deployment-report.txt') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-deployment-report
+          path: production-deployment-report.txt
+          retention-days: 14

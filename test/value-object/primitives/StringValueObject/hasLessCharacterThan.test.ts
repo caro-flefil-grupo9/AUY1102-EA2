@@ -1,24 +1,25 @@
-import FirstName from '../../../../test/value-object/primitives/StringValueObject/__mocks__/FirstName'
-import { WordMother } from '../../../mother-object/WordMother';
-
-let firstName: FirstName;
+import FirstName from './__mocks__/FirstName';
 
 describe('StringValueObject', () => {
-  beforeEach(() => {
-    firstName = new FirstName(WordMother.random(10));
-  })
-
   describe('has less character than', () => {
-    it(`should return "true" if the "firstName" have less of thirty characters`, () => {
-      const expected = firstName.hasLessCharacterThan(30)
+    it('should return "true" when string length is strictly less than the given limit', () => {
+      const firstName = new FirstName('Ana');
 
-      expect(expected).toBe(true);
-    })
+      expect(firstName.hasLessCharacterThan(10)).toBe(true);
+    });
 
-    it(`should return "false" if the "firstName" have less of five characters`, () => {
-      const expected = firstName.hasLessCharacterThan()
+    it('should return "false" when string length equals the given limit (boundary)', () => {
+      const firstName = new FirstName('Pedro');
 
-      expect(expected).toBe(false);
-    })
-  })
-})
+      expect(firstName.hasLessCharacterThan(5)).toBe(false);
+    });
+
+    it('should use default limit of 5 characters when no argument is provided', () => {
+      const fourChars = new FirstName('Juan');
+      const fiveChars = new FirstName('Pedro');
+
+      expect(fourChars.hasLessCharacterThan()).toBe(true);
+      expect(fiveChars.hasLessCharacterThan()).toBe(false);
+    });
+  });
+});
