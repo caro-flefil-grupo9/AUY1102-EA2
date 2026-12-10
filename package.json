@@ -4,7 +4,7 @@
     "type": "git",
     "url": "https://github.com/Fundacion-Instituto-Profesional-Duoc-UC/AUY1102-Pipeline.git"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "AUY1102",
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"
@@ -45,6 +45,8 @@
     "test:unit": "jest --passWithNoTests",
     "test:coverage": "jest --coverage",
     "test:evaluacion": "jest --coverage --verbose",
+    "test:acceptance": "node test/acceptance/acceptance.cjs",
+    "test:stress": "node test/stress/library-stress.cjs",
     "test:dev": "jest --verbose --colors --expand --maxWorkers=50% --detectOpenHandles --errorOnDeprecated --bail",
     "test:watch": "jest --watch --verbose --colors --expand --maxWorkers=25%",
     "types": "dts-bundle-generator --config dts-generator.json"

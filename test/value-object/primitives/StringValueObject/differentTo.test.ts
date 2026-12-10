@@ -1,27 +1,23 @@
-import { WordMother } from '../../../../test/mother-object/WordMother';
-import FirstName from '../../../../test/value-object/primitives/StringValueObject/__mocks__/FirstName'
-
-let firstName: FirstName;
-let name: string;
+import FirstName from './__mocks__/FirstName';
 
 describe('StringValueObject', () => {
-  beforeEach(() => {
-    name = WordMother.random()
-  })
-
   describe('different to', () => {
-    it(`should return "true" if the values are different`, () => {
-      firstName = new FirstName(WordMother.random())
-      const expected = firstName.differentTo(name);
+    it('should return "true" when the string values are different', () => {
+      const firstName = new FirstName('Javier');
 
-      expect(expected).toBe(true);
-    })
+      expect(firstName.differentTo('Francisco')).toBe(true);
+    });
 
-    it(`should return "false" if the values are not different`, () => {
-      firstName = new FirstName(name)
-      const expected = firstName.differentTo(name);
+    it('should return "false" when the string values are equal', () => {
+      const firstName = new FirstName('Javier');
 
-      expect(expected).toBe(false);
-    })
-  })
-})
+      expect(firstName.differentTo('Javier')).toBe(false);
+    });
+
+    it('should be case-sensitive when comparing strings', () => {
+      const firstName = new FirstName('Javier');
+
+      expect(firstName.differentTo('javier')).toBe(true);
+    });
+  });
+});
