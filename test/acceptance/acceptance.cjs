@@ -118,6 +118,20 @@ check('AC-06', 'Compiled security utilities neutralize XSS and parameterize SQL 
   assert.deepEqual(query.params, ["admin' OR '1'='1"]);
 });
 
+// AC-08: DateValueObject validation and interval comparisons (hotfix 1.0.1)
+check('AC-08', 'DateValueObject accepts valid ISO dates, compares intervals and rejects invalid dates', () => {
+  class AcceptanceDate extends lib.DateValueObject {
+    throwErrorForInvalidDate(value) {
+      throw new Error(`Invalid date: ${value}`);
+    }
+  }
+
+  const valid = new AcceptanceDate('2026-12-10T12:00:00.000Z');
+  assert.equal(valid.value, '2026-12-10T12:00:00.000Z');
+  assert.equal(valid.isBetweenTheDates('2026-12-01T00:00:00.000Z', '2026-12-20T00:00:00.000Z'), true);
+  assert.throws(() => new AcceptanceDate('not-a-valid-date'), /Invalid date: not-a-valid-date/);
+});
+
 // AC-07: Production container runtime contract (verified when running inside Linux container)
 if (process.env.ACCEPTANCE_STRICT_CONTAINER === 'true') {
   check('AC-07', 'Container runtime enforces NODE_ENV=production and non-root execution', () => {
