@@ -65,6 +65,8 @@ check('AC-03', 'NumberValueObject performs valid and boundary numeric comparison
   assert.equal(twenty.isSmallerThan(anotherTwenty), false);
   assert.equal(twenty.equalsTo(anotherTwenty), true);
   assert.equal(twenty.equalsTo(ten), false);
+  assert.equal(twenty.isDifferentThan(ten), true);
+  assert.equal(twenty.isDifferentThan(anotherTwenty), false);
 });
 
 // AC-04: String operations and boundary lengths
