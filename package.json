@@ -45,6 +45,8 @@
     "test:unit": "jest --passWithNoTests",
     "test:coverage": "jest --coverage",
     "test:evaluacion": "jest --coverage --verbose",
+    "test:acceptance": "node test/acceptance/acceptance.cjs",
+    "test:stress": "node test/stress/library-stress.cjs",
     "test:dev": "jest --verbose --colors --expand --maxWorkers=50% --detectOpenHandles --errorOnDeprecated --bail",
     "test:watch": "jest --watch --verbose --colors --expand --maxWorkers=25%",
     "types": "dts-bundle-generator --config dts-generator.json"

@@ -1,20 +1,17 @@
-import FirstName from '../../../value-object/primitives/StringValueObject/__mocks__/FirstName'
-import { WordMother } from '../../../mother-object/WordMother';
-
-let firstName: FirstName;
-let name: string;
+import FirstName from './__mocks__/FirstName';
 
 describe('StringValueObject', () => {
-  beforeEach(() => {
-    name = WordMother.random()
-    firstName = new FirstName(name);
-  })
-
   describe('to string', () => {
-    it(`should return "true" if the "${name}" are empty`, () => {
-      const expected = firstName.toString();
+    it('should return the original string value', () => {
+      const firstName = new FirstName('Javier');
 
-      expect(expected).toBe(name);
-    })
-  })
-})
+      expect(firstName.toString()).toBe('Javier');
+    });
+
+    it('should return an empty string when initialized empty', () => {
+      const emptyName = new FirstName('');
+
+      expect(emptyName.toString()).toBe('');
+    });
+  });
+});

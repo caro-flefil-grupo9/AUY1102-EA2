@@ -9,8 +9,12 @@ describe('insecure-1-object remediated SSTI/XSS utilities', () => {
       'scriptalert1scriptFrancisco'
     );
     expect(sanitizeUsername('Francisco Flefil')).toBe('Francisco Flefil');
+    expect(sanitizeUsername('  javier.caro_01-duoc  ')).toBe(
+      'javier.caro_01-duoc'
+    );
     expect(sanitizeUsername(null)).toBe('');
     expect(sanitizeUsername(undefined)).toBe('');
+    expect(sanitizeUsername(12345)).toBe('');
   });
 
   it('should render a safe HTML greeting page without script tags', () => {
@@ -20,5 +24,12 @@ describe('insecure-1-object remediated SSTI/XSS utilities', () => {
     expect(html).not.toContain('<script');
     expect(html).toContain('<!doctype html>');
     expect(html).toContain('<p>Hello ');
+  });
+
+  it('should handle empty or non-string username gracefully when rendering greeting page', () => {
+    const html = renderGreetingPage(undefined);
+
+    expect(html).toContain('value=""');
+    expect(html).toContain('<p>Hello </p>');
   });
 });
