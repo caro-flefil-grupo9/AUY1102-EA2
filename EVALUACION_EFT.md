@@ -19,7 +19,7 @@
 | **Registro de imágenes Docker Hub** | [fflefil/auy1102-pipeline](https://hub.docker.com/r/fflefil/auy1102-pipeline/tags) |
 | **Proyecto SonarQube Cloud** | [caro-flefil-grupo9_AUY1102-EA2](https://sonarcloud.io/project/overview?id=caro-flefil-grupo9_AUY1102-EA2) |
 
-> **Estado actual del documento:** Etapa 1 completada por **Javier Caro** (`warawara-wiwi`) e integrada en `develop` mediante [Pull Request #11](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/11) (`878774c`). Etapa 2 implementada y verificada en CI por **Francisco Flefil** (`frflefil`) mediante [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12) (`develop → main`), [PR #13](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13) (`feature/eft-francisco-number → develop`), [PR #14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14) (`hotfix/1.0.1 → main`), [PR #15](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15) (`hotfix/1.0.1 → develop`) y [PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) (`release/1.1.0 → main`), pendientes únicamente de revisión independiente de Javier y aprobación en vivo del *Approval Gate* en `production`.
+> **Estado final del documento:** **CIERRE DEFINITIVO COMPLETADO Y VERIFICADO.** Todas las integraciones del Examen Final Transversal fueron revisadas independientemente y fusionadas mediante *Create a merge commit* ([PR #11](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/11), [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12), [PR #13](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13), [PR #14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14), [PR #15](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15) y [PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16)), con **3 despliegues simulados en producción aprobados en vivo vía Approval Gate** (`5102945`, `7deb716` y `2e09160`), **tags anotados [`v1.0.1`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.0.1) y [`v1.1.0`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.1.0)**, **100% de cobertura global** (17 suites, 59/59 pruebas, 8/8 aceptación) y **SonarQube Cloud Quality Gate `OK`** en `main` (`0` bugs, `0` vulnerabilidades, `0` code smells, `100.0%` cobertura).
 
 ---
 
@@ -63,12 +63,12 @@ En lugar de construir una aplicación comercial artificial o infraestructura ext
 
 | Etapa SDLC | Práctica / Herramienta aplicada en el repositorio | Estado |
 | :--- | :--- | :--- |
-| **Planificación y diseño** | Modelo de ramas GitFlow adaptado, distribución 80/20 de responsabilidades, definición de umbrales (Coverage Gate 80%, criterios AC-01..AC-07). | Implementado |
-| **Desarrollo y versionamiento** | Ramas `feature/*`, commits descriptivos en formato *Conventional Commits*, identidad individual (`warawara-wiwi` / `frflefil`). | Implementado |
-| **Integración Continua (CI)** | Compilación TypeScript (`tsc`), pruebas unitarias + integración, Coverage Gate (Jest), Docker Build multi-stage, Docker Scout, GHAS (Dependency Review, Gitleaks, CodeQL). | Verificado en PR #11 |
-| **Calidad y Seguridad (DevSecOps)** | SonarQube Cloud (Quality Gate), Snyk Code (SAST), Snyk Open Source (SCA), Docker Scout (CVEs críticas), GitHub Secret Protection + Push Protection. | Configurado / Verificado |
-| **Entrega Continua (CD)** | Artefactos persistentes (`jest-coverage`, `docker-production-image`, `acceptance-test-report`), publicación controlada a `develop`, entorno `production` con **Approval Gate** humano. | Configurado (pendiente aprobación final en `main`) |
-| **Despliegue Simulado y Operación** | Ejecución efímera y verificada del contenedor endurecido (`USER node`, `NODE_ENV=production`) en runner GitHub Actions + publicación de `latest` solo tras aprobación independiente. | Preparado para etapa final |
+| **Planificación y diseño** | Modelo de ramas GitFlow adaptado, distribución 80/20 de responsabilidades, definición de umbrales (Coverage Gate 80%, criterios AC-01..AC-08). | Completado y verificado |
+| **Desarrollo y versionamiento** | Ramas `feature/*`, `hotfix/*`, `release/*`, commits descriptivos en formato *Conventional Commits*, identidad individual (`warawara-wiwi` / `frflefil`), tags anotados `v1.0.1` y `v1.1.0`. | Completado y verificado |
+| **Integración Continua (CI)** | Compilación TypeScript (`tsc`), pruebas unitarias + integración + regresión, Coverage Gate (Jest 100%), Docker Build multi-stage, Docker Scout, GHAS (Dependency Review, Gitleaks, CodeQL). | Completado y verificado (PR #11–#16) |
+| **Calidad y Seguridad (DevSecOps)** | SonarQube Cloud (Quality Gate `OK` en `main`), Snyk Code (SAST), Snyk Open Source (SCA), Docker Scout (0 CVEs críticas), GitHub Secret Protection + Push Protection. | Completado y verificado |
+| **Entrega Continua (CD)** | Artefactos persistentes (`jest-coverage`, `docker-production-image`, `acceptance-test-report`, `production-deployment-report`), publicación controlada a `develop` (3 ejecuciones) y entorno `production` con **Approval Gate** humano. | Completado y verificado en vivo |
+| **Despliegue Simulado y Operación** | Ejecución efímera y verificada del contenedor endurecido (`USER node`, `NODE_ENV=production`) en runner GitHub Actions + publicación de `latest` y `sha-<commit>` solo tras aprobación independiente. | Completado y verificado (3 despliegues en `main`) |
 
 ---
 
@@ -81,11 +81,11 @@ Se adopta un **GitFlow adaptado** que conserva la rama `master` como registro hi
 | Tipo de rama | Propósito | Estado actual |
 | :--- | :--- | :--- |
 | `master` | Conservación histórica intacta de la Evaluación Parcial 2 (`ff769832`). | Intacta |
-| `main` | Código estable y origen exclusivo del despliegue simulado en producción. | Protegida |
-| `develop` | Rama principal de integración continua y publicación de imagen `develop`. | Protegida |
-| `feature/*` | Desarrollo aislado de mejoras o funcionalidades (`feature/eft-javier-ci-cd` fusionada en PR #11; `feature/eft-francisco-number` en PR #13). | Activa / Verificada en CI |
-| `hotfix/*` | Corrección urgente sobre la base estable de producción con reintegración a `develop` (`hotfix/1.0.1` en PR #14 y PR #15). | Implementada y verificada en CI |
-| `release/*` | Consolidación y versionamiento semántico previo a `main` (`release/1.1.0` en PR #16). | Implementada y verificada en CI |
+| `main` | Código estable y origen exclusivo del despliegue simulado en producción (`2e09160` en release `v1.1.0`). | Protegida y desplegada |
+| `develop` | Rama principal de integración continua y publicación de imagen `develop` (`05850c3`). | Protegida e integrada |
+| `feature/*` | Desarrollo aislado de mejoras o funcionalidades (`feature/eft-javier-ci-cd` fusionada en PR #11; `feature/eft-francisco-number` fusionada en PR #13). | Fusionadas (historial preservado) |
+| `hotfix/*` | Corrección urgente sobre la base estable de producción con reintegración a `develop` (`hotfix/1.0.1` fusionada en PR #14 → `main` y PR #15 → `develop`). | Fusionada (`v1.0.1`, historial preservado) |
+| `release/*` | Consolidación y versionamiento semántico previo a `main` (`release/1.1.0` fusionada en PR #16 → `main`). | Fusionada (`v1.1.0`, historial preservado) |
 
 > **Diferencia frente a GitFlow clásico:** en GitFlow tradicional existen solo dos ramas permanentes (`main`/`master` y `develop`). En este proyecto se mantiene `master` congelada por trazabilidad académica de la EA2, mientras `main` y `develop` operan el ciclo activo de EA3 y EFT.
 
@@ -115,21 +115,28 @@ gitGraph
     commit id: "6144948 GREEN isDifferentThan"
     commit id: "2d0d84b test: AC-03"
     checkout develop
+    merge feature/eft-francisco-number id: "PR #13 merged (395d6bc)"
+    checkout main
+    merge develop id: "PR #12 merged (5102945)"
     branch hotfix/1.0.1
     checkout hotfix/1.0.1
     commit id: "33b152f repro DateVO bug"
     commit id: "29ccb72 fix: DateVO"
     commit id: "c315da8 test: regression + AC-08"
     commit id: "e96c447 chore: 1.0.1"
+    checkout main
+    merge hotfix/1.0.1 id: "PR #14 merged (7deb716)" tag: "v1.0.1"
     checkout develop
+    merge hotfix/1.0.1 id: "PR #15 merged (05850c3)"
     branch release/1.1.0
     checkout release/1.1.0
-    merge feature/eft-francisco-number id: "merge feature (097030c)"
-    merge hotfix/1.0.1 id: "merge hotfix (d076f73)"
-    commit id: "3445bea chore: 1.1.0 (PR #16)"
+    commit id: "3445bea chore: 1.1.0"
+    commit id: "cd90e39 sync main"
+    checkout main
+    merge release/1.1.0 id: "PR #16 merged (2e09160)" tag: "v1.1.0"
 ```
 
-![Ramas del repositorio en GitHub](evidencias-eft-javier/01-branching/01-ramas-repositorio.png)
+![Ramas finales del repositorio en GitHub](evidencias-eft-javier/09-cierre-final/11-ramas-finales.png)
 
 - [Ver ramas en GitHub](https://github.com/caro-flefil-grupo9/AUY1102-EA2/branches)
 
@@ -165,10 +172,14 @@ Se aplica el estándar **Semantic Versioning 2.0.0 (`MAJOR.MINOR.PATCH`)**:
 ### Estado de Versiones
 
 - **`ea3-final` (etiqueta histórica descriptiva):** creada por Javier sobre [`3c9f9273`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/3c9f9273f1375733534bd6ba5fa277371069b54e) para preservar el cierre de la EA3 sin disparar publicaciones.
-- **`1.0.0` (base inicial):** versión original en `package.json` heredada de EA3.
-- **`1.0.1` (PATCH — preparado en `hotfix/1.0.1`, commit [`e96c447`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/e96c4478c291130adf83a7a39a8b6ee07fb295f9), PR #14):** corrección retrocompatible del defecto de validación invertida en `DateValueObject.checkDateIsValue` con pruebas de regresión.
-- **`1.1.0` (MINOR — preparado en `release/1.1.0`, commit [`3445bea`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/3445bea98551b9bd7f78a9d87458ce266ea37c6f), PR #16):** nueva funcionalidad retrocompatible `NumberValueObject.isDifferentThan` (TDD) consolidada junto con la corrección `1.0.1` y la arquitectura CI/CD EFT.
-- **Política de tags Git (`v1.0.1`, `v1.1.0`) y etiquetas Docker estables:** los tags semánticos Git **no se crean anticipadamente** antes del merge aprobado en `main`, garantizando que apunten exclusivamente al commit estable realmente integrado y desplegado.
+- **`1.0.0` (base inicial):** versión original en `package.json` heredada de EA3 e integrada con la base CI/CD EFT en `main` mediante [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12) (`5102945`, [Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909)).
+- **`v1.0.1` (PATCH — publicada y etiquetada):** corrección retrocompatible de `DateValueObject.checkDateIsValue` con pruebas de regresión y `AC-08` integrada vía [PR #14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14) (`7deb7161acfe64cbf5bbf9b775d9b510dc78ec9c`), desplegada tras Approval Gate en [Run #49164007226](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49164007226) (`sha-7deb716`, digest `sha256:55506531f03b...`) y etiquetada con el tag anotado [**`v1.0.1`**](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.0.1).
+- **`v1.1.0` (MINOR — versión definitiva publicada y etiquetada):** nueva funcionalidad retrocompatible `NumberValueObject.isDifferentThan` (TDD) consolidada junto con el hotfix `1.0.1` y la arquitectura CI/CD EFT vía [PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) (`2e091605b7e0591460306e40486d7203621f3aec`), desplegada tras Approval Gate definitivo en [Run #49168250711](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711) (`latest` y `sha-2e09160`, digest `sha256:563b26f50c33...`) y etiquetada con el tag anotado [**`v1.1.0`**](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.1.0).
+- **Independencia entre tags Git y etiquetas Docker:** los tags semánticos de Git (`v1.0.1`, `v1.1.0`) se crearon manualmente sobre los SHAs estables ya desplegados en `main` y son independientes de la publicación de etiquetas Docker (`latest` y `sha-<commit>`) realizada por el pipeline productivo.
+
+![Tags semánticos publicados en GitHub (ea3-final, v1.0.1 y v1.1.0)](evidencias-eft-javier/09-cierre-final/10-tags-finales.png)
+
+- [Ver tags en GitHub](https://github.com/caro-flefil-grupo9/AUY1102-EA2/tags)
 
 ---
 
@@ -281,7 +292,7 @@ El equipo acordó un **Coverage Gate global mínimo de 80%** inclusivo en las 4 
 | **Tras remediación Javier** (PR #11) | 15 (14 unit + 1 integ) | 48/48 (100%) | 81,81% | 87,50% | 88,37% | 80,95% | **APRUEBA** ✅ |
 | **Feature TDD Francisco** (`isDifferentThan`, PR #13) | 16 (15 unit + 1 integ) | 51/51 (100%) | 82,08% | 87,50% | 88,63% | 81,25% | **APRUEBA** ✅ |
 | **Hotfix + Regresión Francisco** (`DateValueObject`, PR #14) | 16 (15 unit + 1 integ) | 56/56 (100%) | 100% | 100% | 100% | 100% | **APRUEBA** ✅ |
-| **Consolidado final `release/1.1.0`** (PR #16) | **17 (16 unit + 1 integ)** | **59/59 (100%)** | **100%** | **100%** | **100%** | **100%** | **APRUEBA** ✅ |
+| **Consolidado final `release/1.1.0`** (PR #16 → `main`, `v1.1.0`, Run `#49168250711`) | **17 (16 unit + 1 integ)** | **59/59 (100%)** | **100%** | **100%** | **100%** | **100%** | **APRUEBA** ✅ |
 
 ### Demostración Real de Fallo por Cobertura Insuficiente
 
@@ -360,12 +371,11 @@ Se conserva la integración con **SonarQube Cloud** (anteriormente SonarCloud) e
 - **Quality Gate verificado vía API oficial:** estado `OK`, exigiendo `new_coverage >= 80%`, `new_reliability_rating = A`, `new_security_rating = A`, `new_maintainability_rating = A`, `new_duplicated_lines_density <= 3%` y `new_security_hotspots_reviewed = 100%`.
 - **Diferencia clave:** la condición `new_coverage >= 80%` de SonarQube Cloud evalúa **código nuevo**, mientras que el `coverageThreshold` de Jest evalúa la **cobertura global** del proyecto.
 - **Hallazgo de auditoría y mejora aplicada:** la rama `main` en SonarQube Cloud mantenía su último análisis desde el commit `ff769832` (EA2, 12 vulnerabilidades históricas ya remediadas en EA3) porque en EA3 SonarCloud solo corría en `pull_request` hacia `main`. En el EFT se incorporó además la ejecución en `push` a `main` y se actualizaron las exclusiones (`evidencias-ea3-javier/**,evidencias-eft-javier/**,evidencias-eft-francisco/**`), de modo que al integrarse en `main` el panel principal reflejará el código saneado y la cobertura `lcov.info` actualizada.
-- **Validaciones reales en Etapa 2 (PR #12, PR #14 y PR #16 vía API oficial y `sonarqubecloud[bot]`):**
-  - **PR #16 (`release/1.1.0 → main`, Run [`#48558299593`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593)):** Quality Gate **`OK`**, `new_coverage = 100.0%`, `new_bugs = 0` (`A`), `new_vulnerabilities = 0` (`A`), `new_code_smells = 0` (`A`), `new_security_hotspots = 0` (`100%`), `new_duplicated_lines_density = 0.0%`.
-  - **PR #14 (`hotfix/1.0.1 → main`, Run [`#48557147237`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48557147237)):** Quality Gate **`OK`**, `new_coverage = 100.0%`, `0` hallazgos nuevos.
-  - **Diferenciación de métricas:** cobertura global de Jest (`100%`), cobertura de código nuevo en SonarQube Cloud (`100.0%`), porcentaje de pruebas aprobadas (`59/59 = 100%`) y estado del Quality Gate (`OK`) son métricas complementarias y no equivalentes.
+- **Resultado definitivo en `main` (`v1.1.0`, commit [`2e09160`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/2e091605b7e0591460306e40486d7203621f3aec), Run [`#49168250711`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711), analizado el `2026-12-13T21:49:25Z`):** Quality Gate **`OK`**, **`coverage = 100.0%`**, **`bugs = 0` (`A`)**, **`vulnerabilities = 0` (`A`)**, **`code_smells = 0` (`A`)**, **`security_hotspots = 0` (`A`)**, **`duplicated_lines_density = 0.0%`**. Las 12 vulnerabilidades históricas de EA2 quedaron completamente superadas en el análisis principal de `main`.
+- **Validaciones en PRs de cierre (PR #12, PR #14 y PR #16):** Quality Gate **`OK`**, `new_coverage = 100.0%`, `0` hallazgos nuevos.
+- **Diferenciación de métricas:** cobertura global de Jest (`100%`), cobertura reportada en SonarQube Cloud (`100.0%`), porcentaje de pruebas aprobadas (`59/59 = 100%`) y estado del Quality Gate (`OK`) son métricas complementarias y no equivalentes.
 
-![Panel de SonarQube Cloud verificado](evidencias-eft-javier/06-seguridad/03-sonarcloud-proyecto.png)
+![Panel final de SonarQube Cloud en main tras release v1.1.0 (Quality Gate OK, 100% cobertura, 0 hallazgos)](evidencias-eft-javier/09-cierre-final/12-sonarcloud-main-final.png)
 
 - [Ver proyecto en SonarQube Cloud](https://sonarcloud.io/project/overview?id=caro-flefil-grupo9_AUY1102-EA2)
 
@@ -377,13 +387,17 @@ Se conserva la integración con **SonarQube Cloud** (anteriormente SonarCloud) e
 
 | Control | Tipo | Umbral / Comportamiento | Verificación EFT |
 | :--- | :--- | :--- | :--- |
-| **Docker Scout** | SCA de imagen Docker | `only-severities: critical`, `exit-code: true`, SARIF a GitHub Security | **0 CVEs críticas** en [Job `147886720466`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48181616546/job/147886720466) (no afirma ausencia total de severidades menores). |
-| **Snyk Code (SAST)** | Análisis estático | `--severity-threshold=high`, SARIF a GitHub Security | Configurado para `PR/push` a `main` y `workflow_dispatch` (verificado en EA3 Run `#45897289432`). |
-| **Snyk Open Source (SCA)** | Dependencias producción | `--severity-threshold=critical` sobre `npm ci --omit=dev` | Configurado para `PR/push` a `main` y `workflow_dispatch`. |
-| **GHAS Dependency Review** | Dependencias en PR | `fail-on-severity: critical` (`ghas-security.yml`) | Aprobado en PR #11 ([Job `147885776070`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48181616546/job/147885776070)). |
-| **GHAS CodeQL SAST** | Análisis estático | `javascript-typescript` + regla nativa *High or higher* + check obligatorio `CodeQL` en protección de ramas | **0 alertas abiertas** ([Job `147885776030`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48181616546/job/147885776030)). |
-| **GHAS Secret Scanning + Push Protection + Gitleaks** | Detección de secretos | Nativos activos en GitHub + Gitleaks v8.21.2 en CI (`--redact`) | **0 alertas abiertas** ([Job `147885776351`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48181616546/job/147885776351)). |
-| **Dependabot Alerts & Security Updates** | Supply chain | Activos en `Settings → Advanced Security` + `.github/dependabot.yml` | 30 alertas abiertas en dependencias heredadas (`devDependencies` / transitivas, PR #4 abierto por Dependabot); no se ejecutó `npm audit fix --force` para evitar rupturas. |
+| **Docker Scout** | SCA de imagen Docker | `only-severities: critical`, `exit-code: true`, SARIF a GitHub Security | **0 CVEs críticas** en el despliegue definitivo `v1.1.0` ([Job `151253328122`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151253328122)) — verifica cumplimiento del umbral crítico configurado, sin afirmar ausencia total de severidades menores. |
+| **Snyk Code (SAST)** | Análisis estático | `--severity-threshold=high`, SARIF a GitHub Security | **Aprobado** en PR #12, PR #14, PR #16 y push definitivo `v1.1.0` ([Job `151252727109`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151252727109)). |
+| **Snyk Open Source (SCA)** | Dependencias producción | `--severity-threshold=critical` sobre `npm ci --omit=dev` | **Aprobado** en PR #12, PR #14, PR #16 y push definitivo `v1.1.0` ([Job `151252727109`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151252727109)). |
+| **GHAS Dependency Review** | Dependencias en PR | `fail-on-severity: critical` (`ghas-security.yml`) | **Aprobado** en todos los PRs #11–#16 ([PR #16 Job `151250269802`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49167475309/job/151250269802)); 0 dependencias vulnerables introducidas por el EFT. |
+| **GHAS CodeQL SAST** | Análisis estático | `javascript-typescript` + regla nativa *High or higher* + check obligatorio `CodeQL` en protección de ramas | **0 alertas abiertas** ([Run `#49168250711` Job `151252727229`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151252727229)). |
+| **GHAS Secret Scanning + Push Protection + Gitleaks** | Detección de secretos | Nativos activos en GitHub + Gitleaks v8.21.2 en CI (`--redact`) | **0 alertas abiertas** ([Run `#49168250711` Job `151252727069`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151252727069)). |
+| **Dependabot Alerts & Security Updates** | Supply chain | Activos en `Settings → Advanced Security` + `.github/dependabot.yml` | **79 alertas abiertas heredadas** del repositorio académico base (`5 critical`, `43 high`, `26 medium`, `5 low` — **74 de desarrollo** y **5 de runtime**); se conserva abierto sin fusionar el [PR #4](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/4) heredado de Dependabot para no introducir actualizaciones masivas disruptivas durante el cierre. |
+
+> **Alcance y transparencia en seguridad:** la aprobación de los controles obligatorios (Docker Scout `critical`, Snyk Code/SCA, CodeQL, Gitleaks y Dependency Review) confirma que el código propio y el artefacto productivo cumplen los umbrales definidos, pero **no implica ausencia absoluta de vulnerabilidades** en el árbol heredado de dependencias npm (`79` alertas Dependabot documentadas arriba, mayoritariamente en `devDependencies`).
+
+![Estado final de Security Overview en GitHub](evidencias-eft-javier/09-cierre-final/13-seguridad-final.png)
 
 > **Precisión técnica sobre CodeQL:** una ejecución exitosa del workflow de CodeQL confirma que el análisis completó y subió el SARIF; el bloqueo efectivo de merges ante hallazgos de severidad `High or higher` se garantiza combinando el umbral en `Settings → Advanced Security → Protection rules` con el check obligatorio **`CodeQL`** configurado en las reglas de protección de `develop` y `main`.
 
@@ -473,7 +487,16 @@ sequenceDiagram
 
 > **Transparencia arquitectónica:** la publicación de una imagen en Docker Hub **no equivale** a ejecutar la aplicación en producción. El job `deploy-production` realiza un **despliegue simulado y temporal** ejecutando el contenedor verificado dentro de un runner `ubuntu-latest` de GitHub Actions (`auy1102-prod-sim`), validando usuario no root (`node`), `NODE_ENV=production`, salida de arranque y suite de aceptación antes de publicar `latest` y `sha-<commit>`. Además, la verificación `git ls-remote origin refs/heads/main` junto con `concurrency: { group: production-deployment, cancel-in-progress: false }` garantiza que una aprobación tardía sobre un commit antiguo **nunca sobrescriba** una versión productiva más reciente.
 
-> **Estado de demostración en vivo del Approval Gate:** **VERIFICADO EN VIVO.** Tras el merge de [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12) (`develop → main`, commit [`5102945`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/51029452479e969a2a2f1028ffdece37621ffcfc)) realizado por `warawara-wiwi`, el [Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909) superó los 6 controles automáticos y pausó `7. Despliegue Simulado en Producción` en estado **`Waiting`** (`production require an approval to start deploying changes`). **Francisco Flefil (`frflefil`)** otorgó la aprobación independiente, tras lo cual el [Job `151230238164`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909/job/151230238164) ejecutó el despliegue simulado en contenedor (`27s`) y publicó en Docker Hub `latest` y `sha-5102945` (digest `8ca56ca5a3b5`).
+> **Estado de demostración en vivo del Approval Gate:** **VERIFICADO EN VIVO EN 3 DESPLIEGUES PRODUCTIVOS CONSECUTIVOS.** En los tres merges realizados por `warawara-wiwi` hacia `main`, `prevent_self_review: true` bloqueó la autoaprobación (`current_user_can_approve: false`) y exigió la autorización independiente de **`frflefil`**:
+> 1. **Infraestructura EFT base (`1.0.0`, PR #12, `5102945`):** [Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909) → aprobado por `frflefil` → [Job `151230238164`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909/job/151230238164) publicó `latest` y `sha-5102945` (`sha256:ec2aa811da54...`).
+> 2. **Hotfix `v1.0.1` (PR #14, `7deb716`):** [Run #49164007226](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49164007226) → aprobado por `frflefil` → [Job `151240105785`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49164007226/job/151240105785) publicó `latest` y `sha-7deb716` (`sha256:55506531f03b...`).
+> 3. **Release definitiva `v1.1.0` (PR #16, `2e09160`):** [Run #49168250711](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711) → pausado en **`Waiting`** tras superar los 6 controles previos → aprobado independientemente por `frflefil` → [Job `151253596187`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151253596187) verificó vigencia de `main`, ejecutó el contenedor como `node (uid=1000)`, revalidó **8/8 criterios de aceptación** y publicó en Docker Hub `latest` y `sha-2e09160` con digest idéntico **`sha256:563b26f50c33691e4d19af1653ae72d708d02d8a244bef1a3a2d5067b15294b2`**.
+
+![Approval Gate definitivo v1.1.0 pausado en el workflow (Run #49168250711)](evidencias-eft-javier/09-cierre-final/06-v1.1.0-approval-gate-workflow.png)
+
+![Detalle del job 7 en estado Waiting esperando revisión en production (v1.1.0)](evidencias-eft-javier/09-cierre-final/07-v1.1.0-approval-gate-pendiente.png)
+
+![Despliegue productivo definitivo v1.1.0 aprobado por frflefil y completado en verde (Run #49168250711)](evidencias-eft-javier/09-cierre-final/08-v1.1.0-despliegue-exitoso.png)
 
 ---
 
@@ -490,6 +513,7 @@ sequenceDiagram
 | E5 | **Defecto real resuelto (Hotfix)** | Validación invertida en `DateValueObject` | [`33b152f`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/33b152f640961736b313f3d64aecc865670ddd98) | [Run #48555913498](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48555913498) ([Job](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48555913498/job/149184967411)) | Condición invertida en `checkDateIsValue`: `if (!Number.isNaN(new Date(date).getTime()))` rechazaba fechas válidas y omitía `throwErrorForInvalidDate` en inválidas. | Corrección mínima (`if (Number.isNaN(...))`) + suite de regresión + `AC-08` en `hotfix/1.0.1` (PR #14 / PR #15). | [`29ccb72`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/29ccb720920f86b8ed76f1f22d04e0c702f3a8cb) · [`c315da8`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/c315da8b879e185b1392ac9435c6ee65f04c39cf) | [Run #48557147237](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48557147237) | **Resuelto (100% cobertura, PR #14)** ✅ (Francisco Flefil) |
 | E6 | **Etapa RED de TDD** | Nueva funcionalidad `NumberValueObject.isDifferentThan` | [`9b0a5b1`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/9b0a5b1789e297d9cd60d0b064aa0c425764dc45) | [Run #48441928810](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441928810) ([Job](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441928810/job/148795589535)) | Comportamiento esperado de etapa RED: `TypeError: actualAge.isDifferentThan is not a function` antes de implementar el método; bloqueó aceptación y publicación. | Implementación mínima GREEN (`this.value !== otherNumber.value`) y verificación en `AC-03` (`feature/eft-francisco-number`, PR #13). | [`6144948`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/6144948e218f2fa4a4b5e4308124c01f6fd137e8) · [`2d0d84b`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/2d0d84bf26a1b7de9dc5a367ab7f9ea38834a41f) | [Run #48442444309](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442444309) · [Run #48442895128](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442895128) | **Completado (TDD RED→GREEN→REFACTOR, PR #13)** ✅ (Francisco Flefil) |
 | E7 | **Incidencia externa transitoria** | SonarCloud API en PR #14 (`hotfix/1.0.1`) | [`e96c447`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/e96c4478c291130adf83a7a39a8b6ee07fb295f9) | [Run #48557147237](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48557147237) ([Job `149190377731`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48557147237/job/149190377731)) | Respuesta transitoria `HTTP 502` de `https://sonarcloud.io/api/settings/values.protobuf` (error externo de servicio, sin defectos de código). | Reejecución únicamente del job fallido en GitHub Actions sin modificar código ni desactivar reglas. | N/A (re-run) | [Job `149191475879`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48557147237/job/149191475879) | **Resuelto (Quality Gate OK)** ✅ (Francisco Flefil) |
+| E8 | **Incidencia externa transitoria (Cierre)** | Descarga de binario `docker-scout-action` en `develop` (tras PR #13) | [`395d6bc`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/395d6bc933c1cd970ed0cc3b7971e95ef721d44d) | [Run #49166397126](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49166397126) ([Job `151247574715`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49166397126/job/151247574715)) | Error externo `Unexpected HTTP response: 403` al descargar el binario `docker-scout-action_linux_amd64` (187,2 MB) en el runner. | Reejecución justificada de jobs fallidos (`gh run rerun --failed`) sin modificar código ni relajar umbrales. | N/A (re-run) | [Run #49166397126](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49166397126) (intento 2) | **Resuelto (Scout OK + `develop` publicado)** ✅ (Javier Caro) |
 
 ---
 
@@ -497,10 +521,10 @@ sequenceDiagram
 
 | Métrica DORA | Definición | Estado y datos reales en este proyecto |
 | :--- | :--- | :--- |
-| **Deployment Frequency** (Frecuencia de despliegue) | Qué tan seguido el equipo despliega exitosamente a producción. | **1 publicación automatizada en entorno `development`** ([Run #48441555148](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441555148), tags `develop` y `sha-878774c`, digest `d6cf525059f5`) y **1 despliegue simulado en `production` EFT aprobado vía Approval Gate** ([Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909), commit `5102945`, tags `latest` y `sha-5102945`, digest `8ca56ca5a3b5`). |
-| **Lead Time for Changes** (Tiempo de entrega de cambios) | Tiempo desde el commit hasta su llegada a producción. | En la integración `develop → main` ([PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12)): el pipeline de despliegue en `main` completó en `12m 52s` incluyendo la pausa humana del *Approval Gate* (`20:38 UTC` → `20:51 UTC`). En desarrollo: `feature/eft-francisco-number` ~9 min (`00:41` → `00:50 UTC`); `hotfix/1.0.1` ~11 min (`13:24` → `13:35 UTC`). |
-| **Change Failure Rate** (Tasa de fallo de cambios) | Porcentaje de despliegues en producción que provocan incidentes o rollback. | **0% (0 incidentes en 1 despliegue simulado en `production` EFT)** ([Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909) aprobado sin rollback; los fallos en CI previos al merge como `#48178995017`, `#48441928810` y `#48555913498` corresponden a prevención temprana *Shift-Left*, **no** a incidentes productivos). |
-| **Mean Time to Restore (MTTR)** | Tiempo promedio de recuperación tras una falla en producción. | **No calculable todavía** (sin incidentes productivos registrados). Como referencia interna de remediación en CI: el fallo de cobertura `#48178995017` se resolvió en ~6 min y la reproducción del defecto de `DateValueObject` (`#48555913498`) se corrigió y verificó en ~9 min. |
+| **Deployment Frequency** (Frecuencia de despliegue) | Qué tan seguido el equipo despliega exitosamente a producción. | **3 despliegues simulados en `production` EFT aprobados vía Approval Gate** en `main`: PR #12 (`5102945`, [Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909)), hotfix `v1.0.1` (`7deb716`, [Run #49164007226](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49164007226)) y release definitiva `v1.1.0` (`2e09160`, [Run #49168250711](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711)). Por separado, **3 publicaciones automatizadas en entorno `development`** en `develop` (`878774c` `#48441555148`, `395d6bc` `#49166397126` y `05850c3` `#49167351828`). |
+| **Lead Time for Changes** (Tiempo de entrega de cambios) | Tiempo desde el merge/commit hasta su llegada a producción. | En los 3 despliegues productivos en `main` (incluyendo validación CI + pausa humana de Approval Gate): PR #12 `~12m 50s` (`20:38 → 20:51 UTC`), hotfix `v1.0.1` `~12m 45s` (`21:07 → 21:20 UTC`) y release `v1.1.0` `~7m 45s` (`21:47 → 21:55 UTC`). En `develop`: `~2m 11s` por publicación continua (`05850c3`, `#49167351828`). |
+| **Change Failure Rate** (Tasa de fallo de cambios) | Porcentaje de despliegues en producción que provocan incidentes o rollback. | **0% (0 incidentes en 3 despliegues simulados en `production` EFT)** (`#49160916909`, `#49164007226`, `#49168250711` aprobados y verificados sin rollback; los fallos en CI previos al merge como `#48178995017`, `#48441928810`, `#48555913498` y el error transitorio `#49166397126` en `develop` no son incidentes de producción). |
+| **Mean Time to Restore (MTTR)** | Tiempo promedio de recuperación tras una falla en producción. | **No calculable** (no se registraron incidentes ni degradaciones en producción simulada; muestra insuficiente para calcular MTTR productivo). Como referencia de remediación temprana en CI: Coverage Gate `#48178995017` ~6 min, defecto `DateValueObject` `#48555913498` ~9 min y fallo transitorio Docker Scout `#49166397126` ~2 min. |
 
 ---
 
@@ -527,7 +551,7 @@ sequenceDiagram
 
 **Corrección:** Eliminación de la negación lógica en `hotfix/1.0.1` (`if (Number.isNaN(new Date(date).getTime()))`), incorporación de suite de regresión determinista (fechas iguales, anteriores, posteriores, dentro/fuera/borde de intervalo y fechas inválidas en todos los métodos), criterio de aceptación `AC-08` y actualización PATCH `1.0.1` en `package.json` y `package-lock.json`.
 
-**Resultado:** 16/16 suites y 56/56 pruebas aprobadas con **100% de cobertura global**, **8/8 criterios de aceptación en contenedor**, **SonarCloud Quality Gate OK**, **Snyk OK**, **Docker Scout 0 CVEs críticas** y **GHAS OK**. Pendiente de revisión independiente y merge por Javier en PR #14 (`hotfix/1.0.1 → main`) y reintegración en PR #15 (`hotfix/1.0.1 → develop`).
+**Resultado:** 16/16 suites y 56/56 pruebas aprobadas con **100% de cobertura global**, **8/8 criterios de aceptación en contenedor**, **SonarCloud Quality Gate OK**, **Snyk OK**, **Docker Scout 0 CVEs críticas** y **GHAS OK**. Aprobado independientemente por Javier (`warawara-wiwi`) e integrado vía *Create a merge commit* en `main` ([PR #14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14), `7deb716`, desplegado en [Run #49164007226](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49164007226) y etiquetado [**`v1.0.1`**](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.0.1)) y reintegrado en `develop` ([PR #15](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15), `05850c3`, [Run #49167351828](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49167351828)).
 
 - [Código fuente (`date-value-object.ts`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/blob/29ccb720920f86b8ed76f1f22d04e0c702f3a8cb/src/value-object/primitives/date-value-object.ts)
 - [Commit de reproducción (`33b152f`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/33b152f640961736b313f3d64aecc865670ddd98)
@@ -550,7 +574,7 @@ sequenceDiagram
 - **Etapa GREEN ([`6144948`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/6144948e218f2fa4a4b5e4308124c01f6fd137e8)):** implementación mínima `return this.value !== otherNumber.value;` en [`src/value-object/primitives/number-value-object.ts`](src/value-object/primitives/number-value-object.ts). Ejecución en verde en [Run #48442444309](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442444309) (16 suites, 51/51 pruebas, cobertura 82,08% stmts / 100% en `number-value-object.ts`).
 - **Etapa REFACTOR:** revisión de claridad, consistencia con `equalsTo`/`isBiggerThan`/`isSmallerThan` y ESLint/Prettier; se concluyó que no requería modificaciones artificiales.
 - **Validación en aceptación ([`2d0d84b`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/2d0d84bf26a1b7de9dc5a367ab7f9ea38834a41f)):** extensión de `AC-03` en `test/acceptance/acceptance.cjs`, verificada en [Run #48442895128](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442895128).
-- **Pull Request:** [PR #13 (`feature/eft-francisco-number → develop`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13) (checks 100% en verde, pendiente revisión independiente de Javier).
+- **Pull Request:** [PR #13 (`feature/eft-francisco-number → develop`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13) — aprobado independientemente por Javier (`warawara-wiwi`) y fusionado mediante *Create a merge commit* (`395d6bc`, [Run #49166397126](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49166397126), imagen `develop` y `sha-395d6bc` publicada).
 
 ![Etapa RED de TDD fallando en CI y bloqueando etapas posteriores](evidencias-eft-francisco/03-tdd/01-tdd-red-fallido-ci.png)
 
@@ -570,7 +594,7 @@ sequenceDiagram
 ### E. Release y Semantic Versioning
 - **Esquema de ramas demostrado:** `master` (histórica EA2 intacta), `main` (producción protegida), `develop` (integración protegida), `feature/eft-javier-ci-cd` (PR #11), `feature/eft-francisco-number` (PR #13), `hotfix/1.0.1` (PR #14 y #15) y `release/1.1.0` (PR #16).
 - **Secuencia SemVer aplicada:** `1.0.0` (base) → `1.0.1` (**PATCH**: corrección retrocompatible de `DateValueObject`) → `1.1.0` (**MINOR**: adición retrocompatible de `NumberValueObject.isDifferentThan` + consolidación EFT en commit [`3445bea`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commit/3445bea98551b9bd7f78a9d87458ce266ea37c6f)).
-- **Pull Request de consolidación:** [PR #16 (`release/1.1.0 → main`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) con todos los controles aprobados ([Run #48558299593](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593)). Los tags Git `v1.0.1` y `v1.1.0` se crearán únicamente tras la integración aprobada en `main`.
+- **Pull Request de consolidación y tags definitivos:** [PR #16 (`release/1.1.0 → main`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) aprobado independientemente por Javier (`warawara-wiwi`) y fusionado mediante *Create a merge commit* en `main` (`2e091605b7e0591460306e40486d7203621f3aec`), desplegado tras Approval Gate por `frflefil` en [Run #49168250711](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711) y etiquetado con los tags anotados [**`v1.0.1`**](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.0.1) (`7deb716`) y [**`v1.1.0`**](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.1.0) (`2e09160`).
 
 ![Todas las ramas GitFlow del repositorio con estado de checks en verde](evidencias-eft-francisco/06-release/01-ramas-gitflow-completas.png)
 
@@ -580,8 +604,10 @@ sequenceDiagram
 
 ### F. Despliegue Controlado, Approval Gate y Docker Hub
 - **Controles automáticos previos al despliegue:** Docker Build multi-stage + 59/59 pruebas + Coverage Gate (100%) + Acceptance Testing (8/8 en contenedor `production`) + Docker Scout (0 CVEs críticas) + SonarQube Cloud Quality Gate (`OK`) + Snyk (SAST + SCA) + GHAS (CodeQL, Dependency Review, Gitleaks).
-- **Publicación verificada en entorno `development`:** tras el merge de PR #11 en `develop` (`878774c`), el pipeline publicó automáticamente `fflefil/auy1102-pipeline:develop` y `fflefil/auy1102-pipeline:sha-878774c` (digest `d6cf525059f5`, 60,47 MB), sin alterar `latest`.
-- **Demostración en vivo del Approval Gate (`production`) y Despliegue Simulado:** tras el merge de [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12) en `main` (`5102945`, por `warawara-wiwi`), [Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909) superó los 6 controles automáticos (Docker Build/Tests, Acceptance Testing, Docker Scout, SonarCloud, Snyk y GHAS) y pausó `7. Despliegue Simulado en Producción y Publicación Estable` en **`Waiting`**. **Francisco Flefil (`frflefil`)** aprobó independientemente el despliegue en `production` (`prevent_self_review: true`), ejecutando el [Job `151230238164`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909/job/151230238164) en `27s`, generando `production-deployment-report` y publicando en Docker Hub `fflefil/auy1102-pipeline:latest` y `fflefil/auy1102-pipeline:sha-5102945` con digest idéntico **`8ca56ca5a3b5`** (`60,66 MB`).
+- **Publicaciones verificadas en entorno `development`:** `sha-878774c` (`#48441555148`), `sha-395d6bc` (`#49166397126`) y `develop` / `sha-05850c3` (`#49167351828`, digest `sha256:1a1f60d6254b...`), sin alterar nunca `latest`.
+- **Despliegue productivo definitivo (`v1.1.0`) y trazabilidad Docker Hub:** tras el merge de [PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) en `main` (`2e09160`), [Run #49168250711](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711) superó los 6 controles automáticos, pausó el entorno `production` en `Waiting` y fue aprobado independientemente por `frflefil`, publicando en Docker Hub `fflefil/auy1102-pipeline:latest` y `fflefil/auy1102-pipeline:sha-2e09160` con el mismo digest **`sha256:563b26f50c33691e4d19af1653ae72d708d02d8a244bef1a3a2d5067b15294b2`**.
+
+![Tags finales verificados en Docker Hub (latest + sha-2e09160 y develop + sha-05850c3)](evidencias-eft-javier/09-cierre-final/09-dockerhub-tags-finales.png)
 
 ![Approval Gate en vivo pausado esperando aprobación independiente en entorno production](evidencias-eft-francisco/07-aprobaciones/01-approval-gate-pendiente.png)
 
@@ -595,7 +621,7 @@ sequenceDiagram
 
 ## 15. Contribuciones por Integrante
 
-### Contribuciones de Javier Caro (`warawara-wiwi` — Etapa 1 completada)
+### Contribuciones de Javier Caro (`warawara-wiwi` — Etapa 1 + Cierre e Integración Definitiva)
 
 - Auditoría integral del repositorio, preservación de EA2/EA3 y etiqueta histórica `ea3-final`.
 - Evolución incremental de [`.github/workflows/ci-cd-ep3.yml`](.github/workflows/ci-cd-ep3.yml): disparadores (`PR/push` a `develop` y `main`), eliminación de `latest` desde PRs, resguardo contra forks, retención de artefactos y preservación de reportes ante fallos.
@@ -603,18 +629,35 @@ sequenceDiagram
 - Implementación de pruebas de integración, suite de **Acceptance Testing** dentro del contenedor de producción (`#48180481417`, `#48181616546`), prueba negativa controlada (`#48180966265`) y benchmark de estrés local.
 - Higiene de `.dockerignore` y `sonar-project.properties`, validación de Docker Scout, GHAS y Repository Secrets.
 - Configuración administrativa real de GitHub Environments (`production` con revisores `warawara-wiwi` + `frflefil`, `prevent_self_review: true`, `can_admins_bypass: false`; `development` en `develop`) y Branch Protection Rules en `main` y `develop`.
-- Documentación principal (`EVALUACION_EFT.md`), 18 capturas auténticas en `evidencias-eft-javier/` y preparación del [PR #11](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/11) para revisión independiente de Francisco.
+- Revisión técnica independiente, aprobación y merge (*Create a merge commit*) de [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12), [PR #14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14), [PR #13](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13), [PR #15](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15) y [PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16), creación y publicación de los tags anotados **`v1.0.1`** y **`v1.1.0`**, cierre documental de `EVALUACION_EFT.md` y 33 evidencias en `evidencias-eft-javier/` (18 base + 15 de cierre en `09-cierre-final/`).
 
 ![Pull Request #11 con 9 checks exitosos y bloqueo por revisión requerida](evidencias-eft-javier/02-pipeline/01-pr11-checks-aprobados.png)
 
-### Contribuciones de Francisco Flefil (`frflefil` — Etapa 2 completada, pendiente revisión independiente de Javier)
+### Contribuciones de Francisco Flefil (`frflefil` — Etapa 2 + Aprobaciones Productivas)
 
 - Revisión técnica independiente, aprobación y merge mediante *merge commit* del [PR #11](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/11) (`878774c`) + verificación de `push` a `develop` ([Run #48441555148](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441555148)) y publicación `develop` / `sha-878774c` en Docker Hub (`d6cf525059f5`).
 - Apertura y validación completa de [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12) (`develop → main`, [Run #48441746109](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441746109)) para establecer la base EFT segura en `main`.
 - Implementación de `NumberValueObject.isDifferentThan` con ciclo completo **TDD** en `feature/eft-francisco-number` ([PR #13](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13)): etapa RED (`9b0a5b1`, fallo `#48441928810`), etapa GREEN (`6144948`, éxito `#48442444309`), revisión REFACTOR y extensión `AC-03` (`2d0d84b`, éxito `#48442895128`).
 - Corrección del defecto real en `DateValueObject.checkDateIsValue` mediante `hotfix/1.0.1` ([PR #14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14) y [PR #15](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15)): reproducción en CI (`33b152f`, fallo `#48555913498`), corrección mínima (`29ccb72`), suite de regresión + `AC-08` (`c315da8`), versión PATCH `1.0.1` (`e96c447`) y validación 100% en verde ([Run #48557147237](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48557147237)).
-- Preparación y validación de `release/1.1.0` ([PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16), `3445bea`, [Run #48558299593](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593)): versión MINOR `1.1.0`, **100% cobertura global** (17 suites, 59/59 pruebas), **8/8 aceptación en contenedor**, **SonarCloud Quality Gate OK (100% new coverage)**, 18 evidencias auténticas en `evidencias-eft-francisco/` y cierre de `EVALUACION_EFT.md`.
-- Aprobación independiente en vivo del **Approval Gate (`production`)** sobre `main` (`5102945`, [Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909)), completando el despliegue simulado ([Job `151230238164`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909/job/151230238164)) y la publicación de `latest` y `sha-5102945` (`8ca56ca5a3b5`).
+- Preparación y validación de `release/1.1.0` ([PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16), `3445bea`, [Run #48558299593](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593)): versión MINOR `1.1.0`, **100% cobertura global** (17 suites, 59/59 pruebas), **8/8 aceptación en contenedor**, **SonarCloud Quality Gate OK (100% new coverage)** y 18 evidencias auténticas en `evidencias-eft-francisco/`.
+- Aprobaciones independientes en vivo del **Approval Gate (`production`)** en los tres despliegues productivos sobre `main`: PR #12 (`5102945`, `#49160916909`), hotfix `v1.0.1` (`7deb716`, `#49164007226`) y release definitiva `v1.1.0` (`2e09160`, `#49168250711`).
+
+### Resumen de Pull Requests Integrados en el EFT
+
+| PR | Origen | Destino | Autor | Revisor independiente | Merge SHA | Método | Estado |
+| :-: | :--- | :--- | :---: | :---: | :---: | :--- | :---: |
+| [#11](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/11) | `feature/eft-javier-ci-cd` | `develop` | `warawara-wiwi` | `frflefil` | `878774c` | Merge commit | **MERGED** ✅ |
+| [#12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12) | `develop` | `main` | `frflefil` | `warawara-wiwi` | `5102945` | Merge commit | **MERGED** ✅ |
+| [#14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14) | `hotfix/1.0.1` | `main` | `frflefil` | `warawara-wiwi` | `7deb716` | Merge commit | **MERGED (`v1.0.1`)** ✅ |
+| [#13](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13) | `feature/eft-francisco-number` | `develop` | `frflefil` | `warawara-wiwi` | `395d6bc` | Merge commit | **MERGED** ✅ |
+| [#15](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15) | `hotfix/1.0.1` | `develop` | `frflefil` | `warawara-wiwi` | `05850c3` | Merge commit | **MERGED** ✅ |
+| [#16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) | `release/1.1.0` | `main` | `frflefil` | `warawara-wiwi` | `2e09160` | Merge commit | **MERGED (`v1.1.0`)** ✅ |
+
+![Pull Requests del EFT cerrados e integrados](evidencias-eft-javier/09-cierre-final/15-prs-cerrados-finales.png)
+
+![PR #16 release/1.1.0 fusionado en main mediante Create a merge commit](evidencias-eft-javier/09-cierre-final/05-pr16-merged.png)
+
+![Configuración final de protección de ramas en main y develop](evidencias-eft-javier/09-cierre-final/14-proteccion-ramas-final.png)
 
 ---
 
@@ -624,20 +667,20 @@ sequenceDiagram
 | :--- | :--- | :--- |
 | Repositorio público del semestre y fork del docente | **CUMPLIDO Y VERIFICADO** | [caro-flefil-grupo9/AUY1102-EA2](https://github.com/caro-flefil-grupo9/AUY1102-EA2) (fork de `AUY1102-Pipeline`). |
 | Ramas `main`, `develop`, `feature`, `release`, `hotfix` (+ `master` intacta) | **CUMPLIDO Y VERIFICADO** | Todas activas y verificadas en CI (`feature/eft-javier-ci-cd`, `feature/eft-francisco-number`, `hotfix/1.0.1`, `release/1.1.0`); `master` intacta en `ff769832`. |
-| Pull Requests y protección de ramas | **CUMPLIDO Y VERIFICADO** | PR #11 fusionado; PR #12–#16 en verde con `Review required`; `enforce_admins: true` en `main` y `develop`. |
-| Nueva funcionalidad (`isDifferentThan`) mediante TDD | **PENDIENTE DE INTEGRACIÓN** | Ciclo RED (`#48441928810`) → GREEN (`#48442444309`) → Aceptación (`#48442895128`) verificado en PR #13; pendiente aprobación de Javier. |
-| Corrección de defecto (`DateValueObject`) vía hotfix + regresión | **PENDIENTE DE INTEGRACIÓN** | Reproducción (`#48555913498`) → Fix + Regresión + `1.0.1` (`#48557147237`) verificado en PR #14/#15; pendiente aprobación de Javier. |
-| Release y Semantic Versioning (`1.0.0 → 1.0.1 → 1.1.0`) | **PENDIENTE DE INTEGRACIÓN** | `release/1.1.0` verificado en PR #16 (`#48558299593`); tags Git `v1.0.1`/`v1.1.0` pendientes de merge en `main`. |
-| Dockerfile multi-stage + compilación + pruebas dentro de Docker | **CUMPLIDO Y VERIFICADO** | [`Dockerfile`](Dockerfile) + [Job `149193410547`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593/job/149193410547). |
-| Coverage Gate (80%) con fallo real y superación | **CUMPLIDO Y VERIFICADO** | Fallo `#48178995017` (70,96%) → Javier `#48179728193` (81,81%) → Consolidado `#48558299593` (**100%** en todas las métricas). |
-| Pruebas de integración, aceptación (`Acceptance Testing`) y estrés | **CUMPLIDO Y VERIFICADO** | 8/8 checks en contenedor (`#48558299593`) + negativa controlada (`#48180966265`) + estrés local (`0` errores). |
-| Disparadores `push` a `develop` y `PR` a `main` | **CUMPLIDO Y VERIFICADO** | `push` a `develop` verificado en `#48441555148`; `PR` a `main` verificado en `#48441746109`, `#48557147237` y `#48558299593`. |
-| SonarQube Cloud + Quality Gate | **CUMPLIDO Y VERIFICADO** | Quality Gate `OK` con `100.0%` cobertura en código nuevo y `0` hallazgos en PR #12, PR #14 y PR #16. |
-| GitHub Advanced Security (Deps, Secretos, Push Protection, CodeQL) | **CUMPLIDO Y VERIFICADO** | [`ghas-security.yml`](.github/workflows/ghas-security.yml) (`workflow_call`) + `Settings → Advanced Security` (`0` alertas abiertas). |
-| Snyk (SAST + SCA), Docker Scout y Repository Secrets | **CUMPLIDO Y VERIFICADO** | Todos aprobados en PR #12, PR #14 y PR #16 (0 CVEs críticas en Scout; 4 secrets verificados por nombre). |
-| GitHub Environments y Approval Gate | **CUMPLIDO Y VERIFICADO** | Demostrado en vivo en [Run #49160916909](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909): pausado en `Waiting` tras merge de `warawara-wiwi` y aprobado independientemente por `frflefil`. |
-| Producción simulada y publicación estable en Docker Hub | **CUMPLIDO Y VERIFICADO** | `development` (`develop`, `sha-878774c`, `d6cf525059f5`) y `production` simulada ([Job `151230238164`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909/job/151230238164) → `latest` y `sha-5102945`, digest `8ca56ca5a3b5`). |
-| Participación de ambos integrantes, commits, errores, documentación y evidencias | **CUMPLIDO Y VERIFICADO** | Historial progresivo de `warawara-wiwi` y `frflefil`, `EVALUACION_EFT.md`, 18 capturas de Javier + 18 capturas de Francisco. |
+| Pull Requests y protección de ramas | **CUMPLIDO Y VERIFICADO** | PR #11–#16 revisados independientemente y fusionados vía *Create a merge commit*; `enforce_admins: true` activo en `main` y `develop`. |
+| Nueva funcionalidad (`isDifferentThan`) mediante TDD | **CUMPLIDO Y VERIFICADO** | Ciclo RED (`#48441928810`) → GREEN (`#48442444309`) → Aceptación (`#48442895128`) integrado en `develop` (PR #13, `395d6bc`) y `main` (PR #16, `2e09160`). |
+| Corrección de defecto (`DateValueObject`) vía hotfix + regresión | **CUMPLIDO Y VERIFICADO** | Reproducción (`#48555913498`) → Fix + Regresión + `1.0.1` (`#48557147237`) integrado en `main` (PR #14, `7deb716`, tag `v1.0.1`) y `develop` (PR #15, `05850c3`). |
+| Release y Semantic Versioning (`1.0.0 → 1.0.1 → 1.1.0`) | **CUMPLIDO Y VERIFICADO** | PR #16 fusionado en `main` (`2e09160`, Run `#49168250711`); tags anotados [`v1.0.1`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.0.1) y [`v1.1.0`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.1.0) publicados. |
+| Dockerfile multi-stage + compilación + pruebas dentro de Docker | **CUMPLIDO Y VERIFICADO** | [`Dockerfile`](Dockerfile) + [Job `151252726808`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151252726808) (release `v1.1.0` en `main`). |
+| Coverage Gate (80%) con fallo real y superación | **CUMPLIDO Y VERIFICADO** | Fallo `#48178995017` (70,96%) → Javier `#48179728193` (81,81%) → Definitivo `#49168250711` (**100%** en las 4 métricas, 17 suites, 59/59 pruebas). |
+| Pruebas de integración, aceptación (`Acceptance Testing`) y estrés | **CUMPLIDO Y VERIFICADO** | 8/8 checks en contenedor (`#49168250711`) + negativa controlada (`#48180966265`) + estrés local (`0` errores). |
+| Disparadores `push` a `develop` y `PR`/`push` a `main` | **CUMPLIDO Y VERIFICADO** | `push` a `develop` (`#48441555148`, `#49166397126`, `#49167351828`); `PR`/`push` a `main` (`#49160916909`, `#49164007226`, `#49168250711`). |
+| SonarQube Cloud + Quality Gate | **CUMPLIDO Y VERIFICADO** | Quality Gate `OK` en `main` (`2e09160`) con `100.0%` cobertura, `0` bugs, `0` vulnerabilidades, `0` code smells y `0` hotspots. |
+| GitHub Advanced Security (Deps, Secretos, Push Protection, CodeQL) | **CUMPLIDO Y VERIFICADO** | [`ghas-security.yml`](.github/workflows/ghas-security.yml) (`workflow_call`) + `Settings → Advanced Security` (`0` alertas CodeQL/Secretos; `79` alertas Dependabot heredadas documentadas). |
+| Snyk (SAST + SCA), Docker Scout y Repository Secrets | **CUMPLIDO Y VERIFICADO** | Todos aprobados en PR #12–#16 y push `v1.1.0` (`#49168250711`, 0 CVEs críticas en Scout; 4 secrets verificados por nombre). |
+| GitHub Environments y Approval Gate | **CUMPLIDO Y VERIFICADO** | Demostrado en vivo 3 veces (`#49160916909`, `#49164007226`, `#49168250711`): `Waiting` tras merge de `warawara-wiwi` y aprobación independiente por `frflefil`. |
+| Producción simulada y publicación estable en Docker Hub | **CUMPLIDO Y VERIFICADO** | `development` (`develop`, `sha-05850c3`, `sha256:1a1f60d6...`) y `production` simulada definitiva ([Job `151253596187`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151253596187) → `latest` y `sha-2e09160`, digest `sha256:563b26f50c33...`). |
+| Participación de ambos integrantes, commits, errores, documentación y evidencias | **CUMPLIDO Y VERIFICADO** | Historial progresivo de `warawara-wiwi` y `frflefil`, `EVALUACION_EFT.md`, 33 capturas en `evidencias-eft-javier/` + 18 capturas en `evidencias-eft-francisco/`. |
 
 ---
 
@@ -648,20 +691,26 @@ Orden sugerido para exponer directamente desde GitHub (sin PowerPoint ni Word):
 1. **Repositorio e integrantes:** [caro-flefil-grupo9/AUY1102-EA2](https://github.com/caro-flefil-grupo9/AUY1102-EA2) (fork de [AUY1102-Pipeline](https://github.com/Fundacion-Instituto-Profesional-Duoc-UC/AUY1102-Pipeline)) — `warawara-wiwi` (Javier Caro) y `frflefil` (Francisco Flefil).
 2. **Antecedentes EA2 y EA3 preservados:** rama [`master`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/tree/master), [`EVALUACION_EA2.md`](EVALUACION_EA2.md), [`EVALUACION_EA3.md`](EVALUACION_EA3.md) y tag [`ea3-final`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/ea3-final).
 3. **Estrategia de ramas:** [Ramas del repositorio](https://github.com/caro-flefil-grupo9/AUY1102-EA2/branches) y [Reglas de protección (`main` y `develop`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/settings/branches).
-4. **Historial de commits progresivos:** [Commits en `release/1.1.0`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commits/release/1.1.0) y [PR #11 (merged)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/11).
-5. **Feature y TDD (`isDifferentThan`):** [PR #13](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13) · [RED fallido (`#48441928810`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441928810) · [GREEN exitoso (`#48442444309`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442444309) · [Aceptación (`#48442895128`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442895128).
-6. **Hotfix y pruebas de regresión (`DateValueObject`):** [PR #14 (`→ main`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14) · [PR #15 (`→ develop`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15) · [Reproducción fallida (`#48555913498`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48555913498) · [Corrección + regresión 100% (`#48557147237`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48557147237).
-7. **Semantic Versioning y Release:** [PR #16 (`release/1.1.0 → main`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) · [`package.json` (`1.1.0`)](package.json) · secuencia `1.0.0 → 1.0.1 → 1.1.0`.
+4. **Historial de commits progresivos:** [Commits en `main`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/commits/main) · [PR #11](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/11) · [PR #12](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/12) · [PR #13](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13) · [PR #14](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14) · [PR #15](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15) · [PR #16](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16).
+5. **Feature y TDD (`isDifferentThan`):** [PR #13 (merged `395d6bc`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/13) · [RED fallido (`#48441928810`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441928810) · [GREEN exitoso (`#48442444309`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442444309) · [Aceptación (`#48442895128`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48442895128).
+6. **Hotfix y pruebas de regresión (`DateValueObject`):** [PR #14 (`→ main`, `7deb716`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/14) · [PR #15 (`→ develop`, `05850c3`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/15) · [Reproducción fallida (`#48555913498`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48555913498) · [Despliegue `v1.0.1` (`#49164007226`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49164007226).
+7. **Semantic Versioning y Tags:** [PR #16 (`→ main`, `2e09160`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pull/16) · [Tag `v1.0.1`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.0.1) · [Tag `v1.1.0`](https://github.com/caro-flefil-grupo9/AUY1102-EA2/releases/tag/v1.1.0) · [Todos los tags](https://github.com/caro-flefil-grupo9/AUY1102-EA2/tags) · [`package.json` (`1.1.0`)](package.json).
 8. **Dockerfile multi-stage e higiene:** [`Dockerfile`](Dockerfile) y [`.dockerignore`](.dockerignore).
 9. **Pipeline CI/CD y workflow reutilizable:** [`.github/workflows/ci-cd-ep3.yml`](.github/workflows/ci-cd-ep3.yml) y [`.github/workflows/ghas-security.yml`](.github/workflows/ghas-security.yml).
-10. **Fallos reales y correcciones:** [Sección 13 (Tabla centralizada)](#13-registro-centralizado-de-errores-diagnósticos-y-correcciones) — Coverage Gate (`#48178995017`), prueba negativa de aceptación (`#48180966265`), TDD RED (`#48441928810`) y defecto `DateValueObject` (`#48555913498`).
-11. **Coverage Gate (80% → 100%):** [`jest.config.js`](jest.config.js) · [Fallo (`#48178995017`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48178995017) · [Consolidado 100% (`#48558299593`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593).
-12. **SonarQube Cloud:** [Proyecto SonarQube Cloud](https://sonarcloud.io/project/overview?id=caro-flefil-grupo9_AUY1102-EA2) · [PR #16 Quality Gate Passed](https://sonarcloud.io/summary/new_code?id=caro-flefil-grupo9_AUY1102-EA2&pullRequest=16).
+10. **Fallos reales y correcciones:** [Sección 13 (Tabla centralizada)](#13-registro-centralizado-de-errores-diagnósticos-y-correcciones) — Coverage Gate (`#48178995017`), prueba negativa de aceptación (`#48180966265`), TDD RED (`#48441928810`), defecto `DateValueObject` (`#48555913498`), SonarCloud 502 (`#48557147237`) y Docker Scout 403 (`#49166397126`).
+11. **Coverage Gate (80% → 100%):** [`jest.config.js`](jest.config.js) · [Fallo (`#48178995017`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48178995017) · [Definitivo 100% en `main` (`#49168250711`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711).
+12. **SonarQube Cloud:** [Proyecto SonarQube Cloud (`main` OK, 100% cobertura, 0 hallazgos)](https://sonarcloud.io/project/overview?id=caro-flefil-grupo9_AUY1102-EA2).
 13. **GitHub Advanced Security:** [Security Overview](https://github.com/caro-flefil-grupo9/AUY1102-EA2/security) · [Settings → Advanced Security](https://github.com/caro-flefil-grupo9/AUY1102-EA2/settings/security_analysis).
 14. **Repository Secrets (solo nombres):** [Settings → Secrets → Actions](https://github.com/caro-flefil-grupo9/AUY1102-EA2/settings/secrets/actions).
-15. **Snyk y Docker Scout:** [Snyk en PR #16 (`149193411022`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593/job/149193411022) · [Docker Scout en PR #16 (`149194769312`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593/job/149194769312).
-16. **Pruebas de aceptación (`AC-01`..`AC-08`):** [`test/acceptance/acceptance.cjs`](test/acceptance/acceptance.cjs) · [Job Acceptance en PR #16 (`149194769224`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593/job/149194769224).
-17. **Approval Gate (`production`):** [Settings → Environments](https://github.com/caro-flefil-grupo9/AUY1102-EA2/settings/environments) · [Run #49160916909 (aprobación en vivo por `frflefil`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909).
-18. **Despliegue simulado y `push` a `develop`/`main`:** [Run #48441555148 (`develop`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48441555148) · [Job `151230238164` (`production` simulada en `main`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49160916909/job/151230238164).
-19. **Docker Hub:** [fflefil/auy1102-pipeline (tags)](https://hub.docker.com/r/fflefil/auy1102-pipeline/tags) (`latest` + `sha-5102945` digest `8ca56ca5a3b5`, `develop` + `sha-878774c` digest `d6cf525059f5`).
-20. **Resultados finales:** [Run #48558299593 (PR #16, 100% verde)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/48558299593) · [Todos los Pull Requests](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pulls) · [GitHub Actions](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions).
+15. **Snyk y Docker Scout:** [Snyk en `v1.1.0` (`151252727109`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151252727109) · [Docker Scout en `v1.1.0` (`151253328122`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151253328122).
+16. **Pruebas de aceptación (`AC-01`..`AC-08`):** [`test/acceptance/acceptance.cjs`](test/acceptance/acceptance.cjs) · [Job Acceptance en `v1.1.0` (`151253328046`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151253328046).
+17. **Approval Gate (`production`):** [Settings → Environments](https://github.com/caro-flefil-grupo9/AUY1102-EA2/settings/environments) · [Run #49168250711 (aprobación definitiva `v1.1.0` por `frflefil`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711).
+18. **Despliegue simulado y `push` a `develop`/`main`:** [Run #49167351828 (`develop` `05850c3`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49167351828) · [Job `151253596187` (`production` simulada `v1.1.0` en `main`)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711/job/151253596187).
+19. **Docker Hub:** [fflefil/auy1102-pipeline (tags)](https://hub.docker.com/r/fflefil/auy1102-pipeline/tags) (`latest` + `sha-2e09160` digest `sha256:563b26f50c33...`, `develop` + `sha-05850c3` digest `sha256:1a1f60d6254b...`).
+20. **Resultados finales:** [Run #49168250711 (`v1.1.0`, 100% verde)](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions/runs/49168250711) · [Todos los Pull Requests](https://github.com/caro-flefil-grupo9/AUY1102-EA2/pulls) · [GitHub Actions](https://github.com/caro-flefil-grupo9/AUY1102-EA2/actions).
+
+---
+
+## Conclusiones
+
+El Examen Final Transversal de **AUY1102** demostró de forma trazable y verificable el ciclo de vida completo del software en equipo: gobernanza GitFlow con revisiones cruzadas obligatorias (`warawara-wiwi` ↔ `frflefil`), desarrollo guiado por pruebas (**TDD** en `NumberValueObject.isDifferentThan`), corrección controlada de un defecto real con pruebas de regresión (**hotfix `v1.0.1`** en `DateValueObject`), calidad estática y cobertura al **100%** (Coverage Gate 80% + SonarQube Cloud `OK` en `main`), controles DevSecOps en múltiples capas (Docker Scout, Snyk, CodeQL, Gitleaks, Dependency Review) y despliegue simulado en contenedor endurecido gobernado por **Approval Gate** humano en el entorno `production` (`v1.1.0`). Todo el historial —incluyendo errores reales, pruebas negativas controladas e incidencias externas transitorias— permanece auditado y reproducible directamente en GitHub y Docker Hub.
